@@ -31,10 +31,15 @@ module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ ok: false });
 
   try {
+    const d = req.body || {};
+    if (d.website) return res.status(200).json({ ok: true });
+    const ts = Number(d.ts);
+    if (!ts || Date.now() - ts < 2000) return res.status(200).json({ ok: true });
+
     if (ks.some((k) => !process.env[k])) return res.status(500).json({ ok: false, code: 'MISSING_SMTP_ENV' });
 
-    const d = req.body || {};
     if (!d.name || !d.phone || !d.email || !d.message) return res.status(400).json({ ok: false });
+    if (!/^[^\s@"(),:;<>[\]\\]+@[^\s@"(),:;<>[\]\\]+\.[a-z]{2,}$/i.test(d.email)) return res.status(400).json({ ok: false });
 
     const body = `Nombre: ${d.name}\nTeléfono: ${d.phone}\nEmail: ${d.email}\nModelo: ${d.device || '-'}\n\nConsulta:\n${d.message}`;
 
